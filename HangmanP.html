@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hangman Vocabulary Game - Words Starting With 'P'</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  .game-container {
+    background: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 700px;
+    text-align: center;
+  }
+  h1 { font-size: 24px; margin-bottom: 20px; }
+  #definition { font-size: 18px; margin-bottom: 20px; }
+  #word-display { font-size: 32px; letter-spacing: 5px; margin-bottom: 20px; }
+  #letters button {
+    margin: 3px;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 5px;
+    border: none;
+    background: #e3e7ef;
+    cursor: pointer;
+  }
+  #letters button:hover { background: #d0d7e6; }
+  #letters button:disabled { background: #ccc; cursor: not-allowed; }
+  #message { margin-top: 15px; font-weight: bold; }
+  #restart { margin-top: 20px; padding: 10px 20px; font-size: 16px; border: none; border-radius: 8px; background: #4a90e2; color: white; cursor: pointer; display: none; }
+  #progress { margin-top: 10px; }
+  #chances { margin-top: 10px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="game-container">
+  <h1>Hangman Vocabulary Game - Words Starting With 'P'</h1>
+  <div id="definition">Loading definition...</div>
+  <div id="word-display"></div>
+  <div id="letters"></div>
+  <div id="message"></div>
+  <div id="progress">Word 0 of 0</div>
+  <div id="chances">Chances left: 6</div>
+  <button id="restart">Restart Game</button>
+</div>
+
+<script>
+const words = [
+  {word: 'Panel', def: 'A flat piece of material, or a group of experts.'},
+  {word: 'Paradigm', def: 'A model or example that shows how things work.'},
+  {word: 'Paragraph', def: 'A group of sentences about the same idea.'},
+  {word: 'Parallel', def: 'Happening at the same time or in a similar way; lines or paths that never meet'},
+  {word: 'Parameter', def: 'A rule, limit, or condition that controls what something can do'},
+  {word: 'Partner', def: 'A person or group you work with or share something with'},
+  {word: 'Passive', def: 'Accepting things without acting to change them.'},
+  {word: 'Perceive', def: 'To see or understand something in a certain way'},
+  {word: 'Percent', def: 'A part of 100. (example: 50 percent means 50 out of 100)'},
+  {word: 'Period', def: 'A length of time'},
+  {word: 'Persist', def: 'To continue doing something even when it’s difficult.'},
+  {word: 'Perspective', def: 'A way of looking at or thinking about something'},
+  {word: 'Phase', def: 'A stage or step in a process'},
+  {word: 'Phenomenon', def: 'Something that happens or exists, especially something unusual or interesting.'},
+  {word: 'Philosophy', def: 'A set of ideas or beliefs about how to live or how things should be done'},
+  {word: 'Policy', def: 'A plan of action agreed by a group or organisation'},
+  {word: 'Pose', def: 'To present or create a problem; or to position yourself for a photo.'},
+  {word: 'Potential', def: 'The ability to become something in the future'},
+  {word: 'Practical', def: 'Based on application or usefulness'},
+  {word: 'Practitioner', def: 'A person who works in a skilled job, especially medicine or law.'},
+  {word: 'Precede', def: 'To come before something else'},
+  {word: 'Precise', def: 'Exact and clear'},
+  {word: 'Predict', def: 'To say what you think will happen in the future'},
+  {word: 'Predominant', def: 'The most common or important.'},
+  {word: 'Preliminary', def: 'Done first to prepare for something bigger.'},
+  {word: 'Presume', def: 'To believe something is true without full proof'},
+  {word: 'Previous', def: 'Happened before'},
+  {word: 'Primary', def: 'First or most important'},
+  {word: 'Prime', def: 'Most important or main; best'},
+  {word: 'Principal', def: 'Most important; main'},
+  {word: 'Principle', def: 'A basic rule or idea that guides actions'},
+  {word: 'Prior', def: 'Before something else in time'},
+  {word: 'Priority', def: 'Something important that should be done first.'},
+  {word: 'Proceed', def: 'To continue or move forward'},
+  {word: 'Process', def: 'A series of steps to do or make something'},
+  {word: 'Prohibit', def: 'To not allow something.'},
+  {word: 'Project', def: '(noun) A planned work or activity; (verb) To estimate or plan something for the future'},
+  {word: 'Proportion', def: 'The amount or part of something compared to the whole'},
+  {word: 'Prospect', def: 'The possibility that something will happen.'},
+  {word: 'Protocol', def: 'Official rules for how to do things.'},
+  {word: 'Publication', def: 'A book, magazine, or other printed or online work made for the public.'},
+  {word: 'Pursue', def: 'To follow or try to get something'}
+];
+
+let currentIndex = 0;
+let currentWord, guessedLetters, displayWord, chances;
+
+const definitionEl = document.getElementById('definition');
+const wordDisplayEl = document.getElementById('word-display');
+const lettersEl = document.getElementById('letters');
+const messageEl = document.getElementById('message');
+const restartBtn = document.getElementById('restart');
+const progressEl = document.getElementById('progress');
+const chancesEl = document.getElementById('chances');
+
+function initWord() {
+  currentWord = words[currentIndex];
+  guessedLetters = [];
+  chances = 6;
+  displayWord = '_'.repeat(currentWord.word.length).split('');
+  definitionEl.textContent = `Definition: ${currentWord.def}`;
+  wordDisplayEl.textContent = displayWord.join(' ');
+  messageEl.textContent = '';
+  progressEl.textContent = `Word ${currentIndex + 1} of ${words.length}`;
+  chancesEl.textContent = `Chances left: ${chances}`;
+  createLetterButtons();
+}
+
+function createLetterButtons() {
+  lettersEl.innerHTML = '';
+  for (let i = 65; i <= 90; i++) {
+    const letter = String.fromCharCode(i);
+    const btn = document.createElement('button');
+    btn.textContent = letter;
+    btn.onclick = () => guessLetter(letter, btn);
+    lettersEl.appendChild(btn);
+  }
+}
+
+function guessLetter(letter, button) {
+  button.disabled = true;
+  let correctGuess = false;
+  for (let i = 0; i < currentWord.word.length; i++) {
+    if (currentWord.word[i].toUpperCase() === letter) {
+      displayWord[i] = currentWord.word[i];
+      correctGuess = true;
+    }
+  }
+  wordDisplayEl.textContent = displayWord.join(' ');
+
+  if (!correctGuess) {
+    chances--;
+    chancesEl.textContent = `Chances left: ${chances}`;
+  }
+
+  if (!displayWord.includes('_')) {
+    messageEl.textContent = '🎉 Correct!';
+    disableAllButtons();
+    setTimeout(nextWord, 1000);
+  } else if (chances === 0) {
+    messageEl.textContent = `❌ Out of chances! The word was: ${currentWord.word}`;
+    disableAllButtons();
+    setTimeout(nextWord, 2000);
+  }
+}
+
+function nextWord() {
+  if (currentIndex < words.length - 1) {
+    currentIndex++;
+    initWord();
+  } else {
+    messageEl.textContent = '🏆 You completed all words!';
+    restartBtn.style.display = 'inline-block';
+  }
+}
+
+function disableAllButtons() {
+  const buttons = lettersEl.querySelectorAll('button');
+  buttons.forEach(btn => btn.disabled = true);
+}
+
+restartBtn.onclick = () => {
+  currentIndex = 0;
+  restartBtn.style.display = 'none';
+  initWord();
+};
+
+initWord();
+</script>
+</body>
+</html>
